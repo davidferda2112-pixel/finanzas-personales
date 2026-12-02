@@ -2373,7 +2373,7 @@ function prepararMesesTarjeta(){
   var selMes=eid('sel-tc-mes');
   if(!selMes)return;
   var t=G.tarjetas&&G.tarjetas[G.tcIdx];
-  var mesesTarjeta=t?(G.tdcAnio===2026?t.meses2026:t.meses2025):null;
+  var mesesTarjeta=t?t['meses'+G.tdcAnio]:null;
   var base=(mesesTarjeta&&mesesTarjeta.length)?mesesTarjeta.map(cortoALargo):((G.meses&&G.meses.length)?G.meses.slice():[]);
   var preferido=G.tcMesActual||G.mesActual||base[base.length-1]||'';
   if(base.indexOf(preferido)<0&&base.length)preferido=base[base.length-1];
@@ -2477,8 +2477,8 @@ function conceptoTdcEs(valor,esperado){
 
 function getResumenTdc(t){
   var mes=G.tcMesActual||G.mesActual||G.meses[G.meses.length-1];
-  var hist=G.tdcAnio===2026?t.historial2026:t.historial2025;
-  var meses=G.tdcAnio===2026?t.meses2026:t.meses2025;
+  var hist=t['historial'+G.tdcAnio];
+  var meses=t['meses'+G.tdcAnio];
   var mesCorto=mes?mes.split(' ')[0].slice(0,3)+' '+mes.split(' ')[1]:'';
   var idx=meses?meses.indexOf(mesCorto):-1;
   var out={mes:mes,idx:idx,meses:meses,hist:hist,consumos:0,pagos:0,pagosMes:0,saldoRot:0,saldoReal:0,saldoDiferido:0,saldoRotAnt:0,pendiente:0,saldoFavor:0,alDia:false};
@@ -2495,6 +2495,10 @@ function getResumenTdc(t){
     if(conceptoTdcEs(f.concepto,'Saldo Real')) out.saldoReal=v;
     if(idx>0&&conceptoTdcEs(f.concepto,'Total/ Saldo Rotativo')) out.saldoRotAnt=f[meses[idx-1]]||0;
   });
+  if(G.tdcAnio===2026&&idx===11&&t.historial2027){
+    var januaryPayments=t.historial2027.filter(function(f){return conceptoTdcEs(f.concepto,'Pagos / Créditos');})[0];
+    if(januaryPayments)pagosSiguiente=januaryPayments['Ene 27']||0;
+  }
   out.pagos=pagosSiguiente;
   var delta=Math.round((out.consumos-out.pagos+Number.EPSILON)*100)/100;
   out.pendiente=delta>0?delta:0;
@@ -2529,8 +2533,8 @@ function renderHistorialTarjeta(){
 
   eid('tc-card').innerHTML='';
 
-  var hist=G.tdcAnio===2026?t.historial2026:t.historial2025;
-  var meses=G.tdcAnio===2026?t.meses2026:t.meses2025;
+  var hist=t['historial'+G.tdcAnio];
+  var meses=t['meses'+G.tdcAnio];
   if(!hist||!hist.length){eid('tc-hist').innerHTML='<div style="padding:16px;color:var(--t3);font-size:13px;text-align:center">Sin historial para este período</div>';return;}
 
   var html='<table style="width:100%;border-collapse:collapse;font-size:12px;min-width:600px;background:#fff">'
@@ -2986,8 +2990,8 @@ function abrirModalTDC(){
   eid('tdc-hist-cargos').innerHTML='';
   eid('mov-tdc-hist').classList.add('open');
 
-  var hist=G.tdcAnio===2026?t.historial2026:t.historial2025;
-  var meses=G.tdcAnio===2026?t.meses2026:t.meses2025;
+  var hist=t['historial'+G.tdcAnio];
+  var meses=t['meses'+G.tdcAnio];
   var mesCorto=mes.split(' ')[0].slice(0,3)+' '+mes.split(' ')[1];
   var mesIdx=meses.indexOf(mesCorto);
 
