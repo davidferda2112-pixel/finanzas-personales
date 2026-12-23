@@ -14,7 +14,9 @@ test('el flujo conserva la tabla general y su total muestra el disponible actual
  const d=transformSource('getFlujoCaja',[],fixture(75,2.5)).data;
  assert.equal(d.cashAvailable,37.75);
  assert.equal(d.filas.find(x=>x.label==='TOTAL INGRESOS').total,0);
- assert.equal(d.filas.find(x=>x.label==='FLUJO DE CAJA ACUMULADO').valores[9],-114);
+ assert.equal(d.filas.find(x=>x.label==='FLUJO DE CAJA ACUMULADO').valores[9],37.75);
+ assert.equal(d.filas.find(x=>x.label==='SALDO INICIAL').valores[10],37.75);
+ assert.equal(d.filas.find(x=>x.label==='AJUSTES DE SALDO').valores[9],151.75);
  assert.equal(d.filas.find(x=>x.label==='FLUJO DE CAJA ACUMULADO').total,37.75);
  assert.ok(!d.filas.some(x=>/FINANCI|CONFIRMADO/.test(x.label)));
  assert.equal(d.balanceCalculation,undefined);assert.equal(d.cashBasis,undefined);

@@ -31,6 +31,19 @@ function seleccionarSeccionConfiguracion(section){
     sheet.appendChild(header);
     var tabs=content.querySelector('.settings-tabs');if(tabs)sheet.appendChild(tabs);
     sheet.appendChild(content);
+    content.querySelectorAll('.fg').forEach(function(field){
+      var label=field.querySelector('.fl'),control=field.querySelector('input,select,textarea');
+      if(!label||!control||control.hasAttribute('aria-label'))return;
+      if(!label.id)label.id='field-label-'+index+'-'+Array.from(content.querySelectorAll('.fg')).indexOf(field);
+      control.setAttribute('aria-labelledby',label.id);
+    });
+    if(['mov','mov-edit','mov-tdc','mov-tdc-dif','mov-bal-item'].includes(modal.id)){
+      var actions=content.lastElementChild;
+      if(actions && (actions.id==='btn-sv'||actions.matches('.fr:has(button)'))){
+        var footer=document.createElement('div');footer.className='sheet-footer';
+        footer.appendChild(actions);sheet.appendChild(footer);
+      }
+    }
     var wasOpen=false;
     new MutationObserver(function(){
       var isOpen=modal.classList.contains('open');if(isOpen===wasOpen)return;wasOpen=isOpen;

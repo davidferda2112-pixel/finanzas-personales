@@ -124,8 +124,10 @@
   window.google.script.run = makeRunner(null, null);
 })();
 </script>
-<link rel="stylesheet" href="/app.css?v=20261124-card-carousel-2">
+<link rel="stylesheet" href="/app.css?v=20261223-3">
 <link rel="stylesheet" href="/sheets.css?v=20261026-general-flow-nav-1">
+<link rel="stylesheet" href="/home.css?v=202712-sync-v3">
+<link rel="stylesheet" href="/adaptive.css?v=202712-sync-v3">
 </head>
 <body>
 <div id="boot-loader" role="status" aria-live="polite">
@@ -183,9 +185,8 @@
         <button class="btn bo" onclick="abrirModal('ahorro')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Ahorro</button>
       </div>
       <div class="ing-card-wrap" id="h-ing-card"></div>
-      <div class="lup mb10">Distribución del mes</div>
       <div id="h-cats" class="mb14"></div>
-      <div class="two-cols mb14" id="h-dev"></div>
+      <div class="mb14" id="h-dev"></div>
     </div>
   </div>
 
@@ -213,13 +214,13 @@
 
   <!-- FLUJO -->
   <div class="page" id="page-flujo">
-    <div class="ph"><div class="ph-l"><div class="ph-t">Flujo de Efectivo</div><div class="ph-s">Resumen anual 2026</div></div><div class="ph-r"><div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div></div></div>
+    <div class="ph"><div class="ph-l"><div class="ph-t">Flujo de Efectivo</div></div><div class="ph-r"><select id="fl-year" class="ms" aria-label="Año de flujo" onchange="loadFlujo(this.value)"></select><div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div></div></div>
     <div class="pc">
-      <div class="flujo-grid mb14" id="fl-tots"></div>
+      <div id="flow-mode"></div><section class="ja-panel mb14" id="flow-close"></section><div class="flujo-grid mb14" id="fl-tots"></div>
       <div class="lup mb10">Ingresos vs Egresos</div>
       <div class="card mb14"><div style="padding:14px;position:relative;height:210px"><canvas id="ch-flujo"></canvas></div></div>
       <div class="lup mb10">Flujo de Caja Mensual</div>
-      <div class="card mb14" id="fl-tabla"></div>
+      <div class="card mb14" id="fl-tabla"></div><p id="fl-caption"></p>
     </div>
   </div>
 
@@ -289,15 +290,15 @@
   <!-- CALENDARIO -->
   <div class="page" id="page-calendario">
     <div class="ph">
-      <div class="ph-l"><div class="ph-t">Calendario</div><div class="ph-s" id="cal-lbl">-</div></div>
+      <div class="ph-l"><div class="ph-t">Calendario</div></div>
       <div class="ph-r">
-        <div class="ib" onclick="calPrev()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
-        <div class="ib" onclick="calNext()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+        <button class="ib" type="button" aria-label="Mes anterior" onclick="calPrev()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="ib" type="button" aria-label="Mes siguiente" onclick="calNext()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
         <div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div>
       </div>
     </div>
     <div class="pc">
-      <div class="cal-hdr-days"><span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span></div>
+      <h2 id="cal-lbl" aria-live="polite"></h2><div class="cal-hdr-days"><span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span></div>
       <div class="cal-g" id="cal-g"></div>
       <div class="lup mb10">Eventos y vencimientos</div>
       <div id="cal-evs"></div>
@@ -711,8 +712,9 @@
   </div>
 </div>
 
-<script src="/app.js?v=20261202-card-2027-1" defer></script>
+<script src="/home.js?v=202712-sync-v3" defer></script>
+<script src="/app.js?v=202712-sync-v3" defer></script>
 <script src="/savings.js?v=20261026-general-flow-nav-1" defer></script>
-<script src="/sheets.js?v=20261026-general-flow-nav-1" defer></script>
+<script src="/sheets.js?v=202712-sync-v3" defer></script>
 </body>
 </html>

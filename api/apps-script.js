@@ -163,6 +163,15 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ ok: false, error: 'Funcion no valida' });
     }
     const args = Array.isArray(body.args) ? body.args : [];
+    if(body.fn==='getPlanAnual'||body.fn==='guardarPlanMensual'){
+      if(!accessKey||req.headers['x-app-key']!==accessKey)return res.status(401).json({ok:false,error:'No autorizado'});
+      try{
+        const {budgetRequest}=require('../lib/jaeger-budget');
+        return res.status(200).json(await budgetRequest(body.fn,args));
+      }catch{
+        return res.status(503).json({ok:false,error:'No se pudo confirmar el presupuesto en Supabase.'});
+      }
+    }
     let supabaseGeneration = null;
     let persistent = { configured: false, hit: false };
 
