@@ -144,7 +144,10 @@ const JaegerHome=(()=>{
     document.body.append(box);box.onclose=()=>box.remove();box.querySelector('header button').onclick=()=>box.close();
     const inputs=[...box.querySelectorAll('input[type=number]')],result=box.querySelector('output');
     const distribute=(row,total)=>{const old=row[1]+row[2],first=old?round(total*row[1]/old):total;row[1]=first;row[2]=round(total-first)};
-    const draft=()=>{const copy=structuredClone(editing);let i=0;distribute(copy.income,inputs[i++].valueAsNumber);
+    const draft=()=>{const copy=structuredClone(editing);let i=0;
+      const income=inputs[i++].valueAsNumber,prior=sum(copy.income);
+      const first=prior?round(income*copy.income[0]/prior):income;
+      copy.income=[first,round(income-first)];
       copy.groups.flat().forEach(r=>distribute(r,inputs[i++].valueAsNumber));return copy};
     const filled=()=>inputs.every(input=>input.validity.valid&&Number.isFinite(input.valueAsNumber));
     box.oninput=()=>{const p=draft();result.textContent=filled()&&check(p)?'Total mensual '+cash(sum(p.income)):'Revisa los importes'};box.oninput();

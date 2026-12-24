@@ -50,4 +50,21 @@ test('Inicio usa el mes completo y Japón cuenta Capital Terreno y solo $200 de 
   assert.equal(result.totalActual,2450.96);
   assert.equal(result.asignaciones.find(a=>a.nombre==='Préstamo Mayers').efectivo,200);
   assert.equal(result.asignaciones.find(a=>a.nombre==='Capital Terreno').efectivo,800);
+
+  const output={textContent:''},closeButton={},form={};
+  const inputs=[1000,100,60].map(valueAsNumber=>({valueAsNumber,validity:{valid:true}}));
+  const dialog={
+    querySelector(selector){
+      if(selector==='header button')return closeButton;
+      if(selector==='output')return output;
+      if(selector==='form')return form;
+      return null;
+    },
+    querySelectorAll(){return inputs;},
+    showModal(){},close(){},remove(){}
+  };
+  context.document.createElement=()=>dialog;
+  context.document.body={append(){}};
+  home.edit();
+  assert.equal(output.textContent,'Total mensual $1000.00');
 });
