@@ -19,7 +19,7 @@ function seleccionarSeccionConfiguracion(section){
     if(!title.id)title.id='sheet-title-'+index;
     sheet.setAttribute('aria-labelledby',title.id);
     var header=document.createElement('div');header.className='sheet-header';
-    var heading=title.parentElement.classList.contains('movement-heading')?title.parentElement:title;
+    var heading=title.closest('.movement-heading,.sheet-heading')||title;
     header.appendChild(heading);
     var button=document.createElement('button');button.type='button';button.className='sheet-close';
     button.setAttribute('aria-label','Cerrar modal');button.title='Cerrar';
@@ -37,7 +37,7 @@ function seleccionarSeccionConfiguracion(section){
       if(!label.id)label.id='field-label-'+index+'-'+Array.from(content.querySelectorAll('.fg')).indexOf(field);
       control.setAttribute('aria-labelledby',label.id);
     });
-    if(['mov','mov-cat-manage','mov-kpi','mov-date-filter','mov-hist-detail','mov-edit',
+    if(['mov','mov-cat-manage','mov-kpi','mov-edit',
       'mov-del','mov-tdc','mov-tdc-dif','mov-tdc-del','mov-bal-item'].includes(modal.id)){
       var actions=content.lastElementChild;
       if(actions && (actions.id==='btn-sv'||actions.matches('.fr:has(button),.detail-actions,button.btn'))){
@@ -51,6 +51,9 @@ function seleccionarSeccionConfiguracion(section){
       if(isOpen){
         openers.set(modal,document.activeElement);stack.push(modal);modal.style.zIndex=600+stack.length;
         content.scrollTop=0;
+        content.querySelectorAll('.optional-note').forEach(function(note){
+          note.open=!!note.querySelector('input').value||(modal.id==='mov-tdc'&&G.tdcAccion==='cargo');
+        });
       }else{
         stack=stack.filter(function(m){return m!==modal;});
       }

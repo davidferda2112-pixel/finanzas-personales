@@ -128,7 +128,7 @@
 <link rel="stylesheet" href="/sheets.css?v=20261026-general-flow-nav-1">
 <link rel="stylesheet" href="/home.css?v=mobile-ux-1">
 <link rel="stylesheet" href="/adaptive.css?v=202712-sync-v3">
-<link rel="stylesheet" href="/refinement.css?v=mobile-ux-1">
+<link rel="stylesheet" href="/refinement.css?v=glass-20261224-1">
 </head>
 <body>
 <div id="boot-loader" role="status" aria-live="polite">
@@ -199,7 +199,7 @@
     </div>
     <div class="pc">
       <div class="card cs pat-c mb14">
-        <div class="lup mb6">Patrimonio Neto</div>
+        <div class="lup mb6">Patrimonio neto</div>
         <div class="ah" id="b-pat">-</div>
         <div class="pat-sub">
           <div><div class="lup tok2">Activos</div><div class="amd tok2" id="b-act-t">-</div></div>
@@ -217,11 +217,10 @@
   <div class="page" id="page-flujo">
     <div class="ph"><div class="ph-l"><div class="ph-t">Flujo de Efectivo</div></div><div class="ph-r"><select id="fl-year" class="ms" aria-label="Año de flujo" onchange="loadFlujo(this.value)"></select><div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div></div></div>
     <div class="pc">
+      <div class="card mb14" id="fl-tabla"></div>
       <div class="flujo-grid mb14" id="fl-tots"></div>
       <div class="lup mb10">Ingresos vs Egresos</div>
       <div class="card mb14"><div style="padding:14px;position:relative;height:210px"><canvas id="ch-flujo"></canvas></div></div>
-      <div class="lup mb10">Flujo de Caja Mensual</div>
-      <div class="card mb14" id="fl-tabla"></div>
     </div>
   </div>
 
@@ -229,11 +228,18 @@
   <div class="page" id="page-presupuesto">
     <div class="ph">
       <div class="ph-l"><div class="ph-t">Historial</div><div class="ph-s" id="pr-sub">-</div></div>
-      <div class="ph-r"><select class="ms" id="sel-pr" onchange="cambiarMesHistorial(this.value)"></select><button class="hist-order-btn" id="hist-order-btn" onclick="toggleHistOrden()">Recientes</button><div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div></div>
+      <div class="ph-r"><select class="ms" id="sel-pr" onchange="cambiarMesHistorial(this.value)"></select><button class="ib" id="hist-find" aria-label="Buscar y filtrar por fecha" aria-expanded="false" onclick="abrirFiltroFechas()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button><button class="ib" id="hist-order-btn" aria-label="Ordenar por más antiguos" onclick="toggleHistOrden()">↓</button><div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div></div>
     </div>
     <div class="pc">
-      <div class="g3c mb14" id="tx-resumen"></div>
-      <button class="date-filter-btn" onclick="abrirFiltroFechas()"><span>📅</span> Filtrar por fechas</button>
+      <div class="summary-strip" id="tx-resumen"></div>
+      <div id="hist-tools" hidden>
+        <input class="fi" type="search" id="hist-search" placeholder="Buscar en movimientos" aria-label="Buscar en movimientos" oninput="renderHistorialMovimientos()">
+    <div class="date-filter-grid">
+      <div class="fg"><div class="fl">Desde</div><input class="fi" type="date" id="hist-fecha-ini"></div>
+      <div class="fg"><div class="fl">Hasta</div><input class="fi" type="date" id="hist-fecha-fin"></div>
+    </div>
+    <div class="fr g8" style="margin-top:14px"><button class="btn bgh bful" onclick="limpiarFiltroFechas()">Limpiar</button><button class="btn bb bful" onclick="aplicarFiltroFechas()">Aplicar</button></div>
+      </div>
       <div class="hist-filters">
         <div class="filter-row" id="tx-filter-tipo">
           <button class="filter-chip active" data-filter="todos" onclick="setHistFilter('tipo','todos',this)">Todos</button>
@@ -250,7 +256,7 @@
       </div>
       <div class="lup mb10">Movimientos registrados</div>
       <div id="tx-list" class="hist-list"></div>
-      <button class="date-filter-float" id="date-filter-float" onclick="abrirFiltroFechas()">📅 Filtrar por fechas</button>
+
       <div style="margin-top:4px"><button class="btn bgh bful" id="btn-nmes" onclick="crearMesNuevo()" style="display:none">+ Crear mes nuevo</button></div>
     </div>
   </div>
@@ -342,29 +348,30 @@
     <div class="movement-heading"><div class="mti" id="m-ti">Nuevo movimiento</div>
       <button type="button" class="savings-icon" id="savings-entry" onclick="abrirGastoAhorros()" aria-label="Gasto desde ahorros" title="Gasto desde ahorros" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14v10H6a3 3 0 0 1-3-3V7"/><path d="M20 12h-5v4h5"/><path d="m8 12 3 3-3 3m-3-3h6"/></svg></button>
     </div>
+    <div class="fg amount-field"><div class="fl">Monto ($)</div><input class="fi bn" aria-label="Monto en dólares" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" id="m-monto" placeholder="0.00"></div>
     <div id="savings-panel" hidden>
       <div class="fg"><label class="fl" for="savings-source">Activo de origen</label><select class="fs" id="savings-source" onchange="previewSavings()"></select><div class="cat-manage-note" id="savings-available"></div></div>
       <div class="fg"><label class="fl" for="savings-destination-kind">Destino del dinero</label><select class="fs" id="savings-destination-kind" onchange="savingsDestinationChanged()"><option value="necesidad">Necesidad</option><option value="deseo">Deseo</option><option value="deuda">Pago de deuda</option><option value="asset_transfer">Transferencia entre activos</option><option value="savings_withdrawal">Retiro sin gasto inmediato</option></select></div>
       <div class="fg" id="savings-target-box" hidden><label class="fl" for="savings-target">Cuenta de destino</label><select class="fs" id="savings-target" onchange="previewSavings()"></select></div>
       <div class="fg" id="savings-interest-box" hidden><label class="fl" for="savings-interest">Intereses y cargos incluidos ($)</label><input class="fi" id="savings-interest" inputmode="decimal" value="0" oninput="previewSavings()"><div class="cat-manage-note">El resto del importe se aplicará a capital.</div></div>
     </div>
-    <div class="fg"><div class="fl">Tipo</div>
+    <div class="fg">
       <div class="tsb">
-        <div class="tb" data-tipo="necesidad" onclick="selTipo(this)">Necesidad</div>
-        <div class="tb" data-tipo="deseo"     onclick="selTipo(this)">Deseo</div>
-        <div class="tb" data-tipo="deuda"     onclick="selTipo(this)">Deuda</div>
-        <div class="tb" data-tipo="ahorro"    onclick="selTipo(this)">Ahorro</div>
-        <div class="tb" data-tipo="ingreso"   onclick="selTipo(this)">Ingreso</div>
+        <button type="button" class="tb" data-tipo="necesidad" onclick="selTipo(this)">Necesidad</button>
+        <button type="button" class="tb" data-tipo="deseo"     onclick="selTipo(this)">Deseo</button>
+        <button type="button" class="tb" data-tipo="deuda"     onclick="selTipo(this)">Deuda</button>
+        <button type="button" class="tb" data-tipo="ahorro"    onclick="selTipo(this)">Ahorro</button>
+        <button type="button" class="tb" data-tipo="ingreso"   onclick="selTipo(this)">Ingreso</button>
       </div>
     </div>
     <div class="fg"><div class="fl">Subcategoría</div><select class="fs" id="m-sub"><option value="">Selecciona tipo primero</option></select></div>
     <div class="fg" id="m-balance-box" style="display:none"><div class="fl" id="m-balance-label">Destino balance</div><select class="fs" id="m-balance-dest"></select><input class="fi" id="m-balance-new" type="text" placeholder="Crear nuevo destino" style="margin-top:8px;display:none"><select class="fs" id="m-balance-grupo" style="margin-top:8px;display:none"></select><div class="cat-manage-note" id="m-balance-hint"></div></div>
-    <div class="fg"><div class="fl">Monto ($)</div><input class="fi bn" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" id="m-monto" placeholder="0.00"></div>
+
     <div class="m-date-row">
       <div class="fg"><div class="fl">Fecha</div><input class="fi" type="date" id="m-fecha" onchange="syncMovimientoMesPorFecha()"></div>
       <div class="fg" id="m-aplica-box" style="display:none"><div class="fl" id="m-aplica-label">Registrar en mes</div><select class="fs" id="m-mes-aplica"></select></div>
     </div>
-    <div class="fg"><div class="fl">Notas</div><input class="fi" type="text" id="m-notas" placeholder="Opcional"></div>
+    <details class="optional-note"><summary>Añadir nota</summary><input class="fi" type="text" aria-label="Notas" id="m-notas" placeholder="Opcional"></details>
     <div class="card p12 cr12" id="savings-preview" aria-live="polite" hidden style="margin-bottom:12px"></div>
     <button class="btn bb bful" id="btn-sv" onclick="guardar()">Guardar</button>
   </div>
@@ -374,17 +381,11 @@
 <div class="mov" id="mov-cat" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="msh" style="max-height:88vh">
     <div class="mhnd"></div>
-    <div class="fb mb14">
-      <div>
-        <div class="mti" id="cat-modal-title" style="margin-bottom:0">Categoría</div>
-      </div>
-      <div class="fr g8">
-        <button class="cat-manage-btn" onclick="abrirGestorCat()">Gestionar</button>
-        <div id="cat-modal-badge"></div>
-      </div>
+    <div class="sheet-heading"><div class="mti" id="cat-modal-title">Categoría</div>
+      <div id="cat-modal-badge"></div>
+      <button class="sheet-link" onclick="abrirGestorCat()">Gestionar</button>
     </div>
-    <div class="g3c mb14" id="cat-modal-res"></div>
-    <div class="lup mb10">Detalle</div>
+    <div id="cat-modal-res" class="summary-strip"></div>
     <div id="cat-modal-tabla"></div>
   </div>
 </div>
@@ -465,30 +466,12 @@
 
 
 <!-- MODAL FILTRO FECHAS HISTORIAL -->
-<div class="mov" id="mov-date-filter" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="msh">
-    <div class="mhnd"></div>
-    <div class="mti">Filtrar por fechas</div>
-    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Aplica solo al mes seleccionado en Historial.</div>
-    <div class="date-filter-grid">
-      <div class="fg"><div class="fl">Desde</div><input class="fi" type="date" id="hist-fecha-ini"></div>
-      <div class="fg"><div class="fl">Hasta</div><input class="fi" type="date" id="hist-fecha-fin"></div>
-    </div>
-    <div class="fr g8" style="margin-top:14px"><button class="btn bgh bful" onclick="limpiarFiltroFechas()">Limpiar</button><button class="btn bb bful" onclick="aplicarFiltroFechas()">Aplicar</button></div>
-  </div>
-</div>
-
-<!-- MODAL DETALLE HISTORIAL -->
 <div class="mov" id="mov-hist-detail" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="msh">
     <div class="mhnd"></div>
-    <div class="mti" id="hist-detail-title">Movimiento</div>
-    <div style="font-size:12px;color:var(--t2);margin-bottom:12px">Detalle de movimiento</div>
+    <div class="sheet-heading"><div class="mti" id="hist-detail-title">Movimiento</div><button class="sheet-link" id="hist-detail-edit">Editar</button></div>
     <div id="hist-detail-body"></div>
-    <div class="detail-actions">
-      <button class="btn bb bful" id="hist-detail-edit">Editar</button>
-      <button class="btn br bful" id="hist-detail-delete">Eliminar</button>
-    </div>
+    <button class="sheet-link" id="hist-detail-delete">Eliminar movimiento</button>
   </div>
 </div>
 
@@ -497,6 +480,7 @@
   <div class="msh">
     <div class="mhnd"></div>
     <div class="mti">Editar movimiento</div>
+    <div class="fg amount-field"><div class="fl">Monto ($)</div><input class="fi bn" aria-label="Monto en dólares" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" id="e-monto"></div>
     <div class="fg"><div class="fl">Tipo</div><select class="fs" id="e-tipo" onchange="prepEditSubcats()">
       <option value="necesidad">Necesidad</option>
       <option value="deseo">Deseo</option>
@@ -505,9 +489,9 @@
       <option value="ingreso">Ingreso</option>
     </select></div>
     <div class="fg"><div class="fl">Subcategoría</div><select class="fs" id="e-sub"></select></div>
-    <div class="fg"><div class="fl">Monto ($)</div><input class="fi bn" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" id="e-monto"></div>
+
     <div class="fg"><div class="fl">Fecha</div><input class="fi" type="date" id="e-fecha"></div>
-    <div class="fg"><div class="fl">Notas</div><input class="fi" type="text" id="e-notas" placeholder="Opcional"></div>
+    <details class="optional-note"><summary>Añadir nota</summary><input class="fi" type="text" aria-label="Notas" id="e-notas" placeholder="Opcional"></details>
     <div class="fr g8"><button class="btn bgh bful" onclick="eid('mov-edit').classList.remove('open')">Cancelar</button><button class="btn bb bful" id="btn-edit-sv" onclick="guardarEdicion()">Guardar</button></div>
   </div>
 </div>
@@ -527,17 +511,18 @@
   <div class="msh">
     <div class="mhnd"></div>
     <div class="mti" id="tdc-mov-title">Movimiento de tarjeta</div>
+    <div class="fg amount-field"><div class="fl">Monto ($)</div><input class="fi bn" aria-label="Monto en dólares" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" id="tdc-monto" placeholder="0.00"></div>
     <div class="fg tdc-card-field"><div class="fl">Tarjeta</div><input class="fi" id="tdc-tarjeta-lbl" readonly></div>
-    <div class="fg"><div class="fl">Monto ($)</div><input class="fi bn" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" id="tdc-monto" placeholder="0.00"></div>
+
     <div class="tdc-form-row two" id="tdc-cargo-date-row">
       <div class="fg tdc-date-box"><div class="fl">Fecha del abono</div><input class="fi" type="date" id="tdc-fecha" onchange="actualizarMesAplicadoDefault()"></div>
-      <div class="fg" id="tdc-mes-aplica-box"><div class="fl">Aplicar a Pagos / Créditos</div><select class="fs" id="tdc-mes-aplica" onchange="actualizarHintCargoAbono()"></select></div>
+      <div class="fg" id="tdc-mes-aplica-box"><div class="fl">Pagos / Créditos</div><select class="fs" id="tdc-mes-aplica" onchange="actualizarHintCargoAbono()"></select></div>
     </div>
-    <div class="fg tdc-abono-target" id="tdc-cargo-target-box"><div class="fl">Cargo a abonar</div><select class="fs" id="tdc-cargo-target" onchange="actualizarHintCargoAbono()"></select></div>
+    <div class="fg tdc-abono-target" id="tdc-cargo-target-box"><div class="fl">Cargo</div><select class="fs" id="tdc-cargo-target" onchange="actualizarHintCargoAbono()"></select></div>
     <div class="tdc-target-hint" id="tdc-cargo-target-hint"></div>
     <div id="tdc-abono-extra" style="display:none">
       <div class="fg"><div class="fl">Origen del abono</div><select class="fs" id="tdc-origen" onchange="toggleTdcOrigen()">
-        <option value="egreso">Registrar como egreso de mis finanzas</option>
+        <option value="egreso">Saldo disponible</option>
         <option value="externo">Dinero externo / préstamo</option>
       </select></div>
       <div id="tdc-egreso-box">
@@ -551,7 +536,7 @@
         </div>
       </div>
     </div>
-    <div class="fg"><div class="fl">Notas</div><input class="fi" type="text" id="tdc-notas" placeholder="Opcional"></div>
+    <details class="optional-note"><summary>Añadir nota</summary><input class="fi" type="text" aria-label="Notas" id="tdc-notas" placeholder="Opcional"></details>
     <div class="fr g8"><button class="btn bgh bful" onclick="eid('mov-tdc').classList.remove('open')">Cancelar</button><button class="btn bb bful" id="btn-tdc-sv" onclick="guardarMovTdc()">Registrar</button></div>
   </div>
 </div>
@@ -689,26 +674,35 @@
   <div class="msh" style="max-height:88vh">
     <div class="mhnd"></div>
     <div class="mti" style="margin-bottom:2px">Meta Japón</div>
-    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Progreso del viaje desde Inicio</div>
+
     <div id="j-modal-body"></div>
   </div>
 </div>
 
 <!-- MODAL CAMBIOS BALANCE -->
+<div class="mov" id="mov-bal-view" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="msh">
+    <div class="sheet-heading"><div class="mti" id="balance-name">Cuenta</div><button class="sheet-link" id="balance-edit">Editar</button></div>
+    <div id="balance-info"></div>
+  </div>
+</div>
 <div class="mov" id="mov-bal-item" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="msh">
     <div class="mhnd"></div>
     <div class="mti" id="bal-item-title">Agregar item</div>
-    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Balance General</div>
+
     <div class="balance-create-kind" id="bal-create-kind"><button type="button" class="btn bgh" id="bal-create-item" onclick="setBalanceCreateKind('item')" aria-pressed="true">Nuevo ítem</button><button type="button" class="btn bgh" id="bal-create-group" onclick="setBalanceCreateKind('group')" aria-pressed="false">Nuevo grupo</button></div>
-    <div class="fg"><div class="fl">Tipo</div><select class="fs" id="bal-item-tipo" onchange="fillBalanceGrupoSelect('bal-item-grupo',this.value)">
+    <div class="fg amount-field" id="bal-item-value-row"><input class="fi bn" id="bal-item-valor" type="text" inputmode="decimal" placeholder="0.00"><label class="fl" for="bal-item-valor" id="balance-amount-label">Saldo</label></div>
+    <div class="m-date-row">
+    <div class="fg"><div class="fl">Tipo</div><select class="fs" id="bal-item-tipo" onchange="actualizarEtiquetaSaldo();fillBalanceGrupoSelect('bal-item-grupo',this.value)">
       <option value="Activo">Activo</option>
       <option value="Pasivo">Pasivo</option>
     </select></div>
     <div class="fg" id="bal-item-group-row"><div class="fl">Grupo</div><select class="fs" id="bal-item-grupo"></select></div>
+    </div>
     <div class="fg"><div class="fl">Nombre</div><input class="fi" id="bal-item-nombre" type="text" placeholder="Nombre"></div>
-    <div class="fg" id="bal-item-value-row"><div class="fl">Valor</div><input class="fi bn" id="bal-item-valor" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"></div>
-    <div class="fg" id="bal-item-note-row"><div class="fl">Nota</div><input class="fi" id="bal-item-nota" type="text" placeholder="Opcional"></div>
+
+    <details class="optional-note" id="bal-item-note-row"><summary>Añadir nota</summary><input class="fi" id="bal-item-nota" aria-label="Nota" placeholder="Opcional"></details>
     <div class="fr g8"><button class="btn bgh bful" onclick="eid('mov-bal-item').classList.remove('open')">Cancelar</button><button class="btn bb bful" id="bal-item-save" onclick="guardarBalanceItemUI()">Guardar</button></div>
   </div>
 </div>
@@ -716,15 +710,15 @@
 <div class="mov" id="mov-bal-log" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="msh" style="max-height:88vh">
     <div class="mhnd"></div>
-    <div class="mti">Historial del balance</div>
-    <div class="history-caption">Cambios de saldo y movimientos registrados</div>
+    <div class="mti">Cambios del balance</div>
+
     <div id="bal-log-modal-list"></div>
   </div>
 </div>
 
 <script src="/home.js?v=mobile-ux-2" defer></script>
-<script src="/app.js?v=mobile-ux-1" defer></script>
-<script src="/savings.js?v=20261026-general-flow-nav-1" defer></script>
-<script src="/sheets.js?v=mobile-ux-1" defer></script>
+<script src="/app.js?v=glass-20261224-1" defer></script>
+<script src="/savings.js?v=glass-20261224-1" defer></script>
+<script src="/sheets.js?v=glass-20261224-1" defer></script>
 </body>
 </html>

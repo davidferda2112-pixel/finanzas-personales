@@ -128,12 +128,15 @@ function renderFundingDetail(tx){
 function reconciliationLabel(value){return {reconciled:'Conciliado',adjusted:'Conciliado con ajuste documentado',partial:'Parcialmente conciliado',pending:'Pendiente de conciliación',cancelled:'Anulado'}[value]||value;}
 function operationLabel(value){return {savings_expense:'Gasto desde ahorros',savings_debt_payment:'Pago de deuda desde ahorros',savings_contribution:'Aportación de ahorro',savings_withdrawal:'Retiro de ahorro',asset_transfer:'Transferencia entre activos',debt_payment:'Pago de deuda',asset_contribution:'Aportación a activo',loan_collection:'Cobro de préstamo',loan_received:'Préstamo recibido',reversal:'Reversión',historical_correction:'Corrección histórica',automatic:'Cambio automático',create:'Creación',deactivate:'Inactivación',delete:'Eliminación'}[value]||value;}
 function openFundingHistory(tx){
-  G.balanceHistoryFocus=tx.id;eid('mov-hist-detail').classList.remove('open');
+  G.balanceHistoryFilter={};G.balanceHistoryFocus=tx.id;eid('mov-hist-detail').classList.remove('open');
   google.script.run.withSuccessHandler(function(r){if(r&&r.ok){G.balance=r;renderBalanceLog(r.cambios);eid('mov-bal-log').classList.add('open');}}).getBalanceGeneral();
 }
 function showLinkedTransaction(id,month){
   google.script.run.withSuccessHandler(function(r){
-    if(!r||!r.ok)return;G.histMes=month;G.movimientos=r.data;cacheSetMovimientos(month,r.data);
+    if(!eid('mov-bal-log').classList.contains('open'))return;
+    if(!r||!r.ok||!(r.data||[]).some(function(t){return String(t.id)===String(id);}))return showToast('Movimiento no disponible','err');
+    G.histMes=month;G.movimientosMes=month;G.movimientos=r.data;
+    eid('sel-pr').value=month;renderHistorialMovimientos();cacheSetMovimientos(month,r.data);
     eid('mov-bal-log').classList.remove('open');abrirDetalleHistorial(id);
   }).getMovimientosMes(month);
 }
@@ -152,19 +155,16 @@ function renderFullBalanceHistory(items,targetId){
   function text(tag,cls,value){var n=document.createElement(tag);n.className=cls||'';n.textContent=value;return n;}
   function period(x){var s=String(x.fechaHora||x.economic_date||'');var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);return m?m[3]+'-'+m[2].padStart(2,'0'):s.slice(0,7);}
   function timestamp(x){var s=String(x.fechaHora||x.fecha||x.economic_date||''),m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);return Date.parse(m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')+'T12:00:00':/^\d{4}-\d{2}-\d{2}$/.test(s)?s+'T12:00:00':s)||Date.parse(x.createdAt||x.created_at||'')||0;}
-  var controls=document.createElement('details');controls.className='history-filters';controls.open=!!G.historyFiltersOpen;
-  controls.appendChild(text('summary','',filter.period||filter.account||filter.type?'Filtros activos':'Filtrar movimientos'));
-  controls.ontoggle=function(){G.historyFiltersOpen=controls.open;};
-  var fields=document.createElement('div');fields.className='history-filter-grid';controls.appendChild(fields);el.appendChild(controls);
+  var fields=document.createElement('div');fields.className='change-filters';el.appendChild(fields);
   function select(label,key,values){
-    var box=text('label','fg',label),field=document.createElement('select');field.className='fs';field.setAttribute('aria-label',label);field.add(new Option('Todos',''));
+    var box=text('label','fg',''),field=document.createElement('select');field.className='fs';field.setAttribute('aria-label',label);field.add(new Option({account:'Todas las cuentas',period:'Mes',type:'Tipo'}[key],''));
     values.forEach(function(v){field.add(new Option(v[1],v[0]));});field.value=filter[key]||'';
     field.onchange=function(){filter[key]=field.value;G.balanceHistoryFilter=filter;G.historyLimit=30;renderFullBalanceHistory(all,targetId);};
     box.appendChild(field);fields.appendChild(box);
   }
-  var accounts=new Map();all.forEach(function(x){accounts.set(x.codigo,x.nombre||x.codigo);});
+  var accounts=new Map();balanceAllItems().forEach(function(x){accounts.set(x.codigo,x.nombre);});all.forEach(function(x){accounts.set(x.codigo,x.nombre||x.codigo);});
   select('Cuenta','account',Array.from(accounts));
-  select('Mes','period',Array.from(new Set(all.map(period).concat(ops.map(period)).filter(Boolean))).sort().reverse().map(function(x){return[x,x];}));
+  select('Mes','period',Array.from(new Set(all.map(period).concat(ops.map(period)).filter(Boolean))).sort().reverse().map(function(x){return [x,/^\d{4}-\d{2}$/.test(x)?new Date(x+'-01T12:00:00').toLocaleDateString('es-EC',{month:'short',year:'2-digit'}):x];}));
   select('Tipo','type',Array.from(new Set(all.map(function(x){return x.accion;}).concat(ops.map(function(x){return x.operation_code;})))).filter(Boolean).map(function(x){return[x,operationLabel(x)];}));
   if(filter.period||filter.account||filter.type){var clear=text('button','btn bgh','Limpiar filtros');clear.onclick=function(){G.balanceHistoryFilter={};G.historyLimit=30;renderFullBalanceHistory(all,targetId);};fields.appendChild(clear);}
   if(focus){var back=text('button','btn bgh bful','Ver todos los movimientos');back.onclick=function(){G.balanceHistoryFocus=null;G.balanceHistoryFilter={};renderFullBalanceHistory(all,targetId);};el.appendChild(back);}
@@ -173,28 +173,37 @@ function renderFullBalanceHistory(items,targetId){
   var shownOperations=new Set(selectedOps.map(function(o){return o.operation_id;}));
   all.filter(function(x){return !shownOperations.has(x.operationId)&&(!filter.account||x.codigo===filter.account)&&(!filter.period||period(x)===filter.period)&&(!filter.type||x.accion===filter.type)&&(!focus||x.movimientoId===focus||(x.transacciones||[]).some(function(t){return t.id===focus;}));}).forEach(function(x){entries.push({change:x,time:timestamp(x)});});
   entries.sort(function(a,b){return b.time-a.time;});
-  el.appendChild(text('p','history-count',entries.length+' movimientos'));
+
   var list=document.createElement('div');list.className='history-list';el.appendChild(list);
   function link(parent,id,month,label){if(!id)return;var b=text('button','history-link',label||'Ver transacción');b.onclick=function(){showLinkedTransaction(id,month);};parent.appendChild(b);}
-  var limit=G.historyLimit||30,lastDay='';
+  var limit=G.historyLimit||30;
   entries.slice(0,limit).forEach(function(entry){
     var x=entry.change,o=entry.op,ordering=x&&/^(ordenar|reorder|orden|mover grupo)$/i.test(x.accion||'');
     var historical=x?x.estado==='historical':o.state!=='reconciled'&&String(o.economic_date||'')<'2026-10-23';
     var title=x?(x.nombre||x.codigo):(o.source_name||'Operación de ahorro');
     var action=operationLabel(x?x.accion:o.operation_code);
     var amount=x?(ordering||x.anterior==null||x.nuevo==null?null:x.nuevo-x.anterior):Number(o.amount);
-    var day=entry.time?new Date(entry.time).toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'}):'Sin fecha';
-    if(day!==lastDay){list.appendChild(text('h3','history-day',day));lastDay=day;}
+    var day=entry.time?new Date(entry.time).toLocaleDateString('es-EC',{day:'numeric',month:'short',year:filter.period?undefined:'2-digit'}):'Sin fecha';
     var tone=ordering||(!x&&/transfer|withdrawal/.test(o.operation_code))?'transfer':amount==null?'transfer':(x?amount<0:true)?'out':'in';
     var row=document.createElement('details');row.className='history-entry history-'+tone;
     var summary=document.createElement('summary'),main=document.createElement('div');main.className='history-entry-main';
     var symbol=text('span','history-symbol',tone==='transfer'?'↔':tone==='in'?'↙':'↗');symbol.setAttribute('aria-hidden','true');summary.appendChild(symbol);
-    main.appendChild(text('b','',title));main.appendChild(text('span','',action));
-    summary.appendChild(main);summary.appendChild(text('strong',amount<0?'history-negative':'',amount==null?'—':(x&&amount>0?'+':'')+fmt(amount)));row.appendChild(summary);
+    summary.appendChild(text('time','',day));
+    main.appendChild(text('b','',filter.account?action:title));
+    if(!filter.account)main.appendChild(text('span','',action));
+    summary.appendChild(main);summary.appendChild(text('strong',amount<0?'history-negative':'',amount==null?'—':(x&&amount>0?'+':'')+cantidadConSigno(amount)));row.appendChild(summary);
     var body=document.createElement('div');body.className='history-entry-body';
     body.appendChild(text('span','history-status',historical?'Movimiento histórico · Sin conciliación':'Movimiento registrado'));
     if(x){
-      body.appendChild(text('p','',ordering?'Cambio de organización; saldo conservado.':'Saldo anterior '+(x.anterior==null?'sin dato':fmt(x.anterior))+' → '+(x.nuevo==null?'sin dato':fmt(x.nuevo))));
+      if(ordering)body.appendChild(text('p','','Cambio de orden sin cambio de saldo.'));
+      else{
+        body.innerHTML+=detallePar('Saldo anterior',cantidadConSigno(x.anterior))+detallePar('Nuevo saldo',cantidadConSigno(x.nuevo));
+        all.filter(function(c){return c.codigo!==x.codigo&&c.anterior!=null&&c.nuevo!=null&&
+          ((x.movimientoId&&x.movimientoId===c.movimientoId)||(x.operationId&&c.operationId===x.operationId));}).forEach(function(c){
+          var diff=c.nuevo-c.anterior;
+          body.innerHTML+=detallePar(c.nombre,(diff>0?'+':'')+cantidadConSigno(diff));
+        });
+      }
       if(x.nota)body.appendChild(text('p','',x.nota));
       (x.transacciones||[]).forEach(function(t){link(body,t.id,t.month,'Ver '+t.subcategory+' · '+fmt(t.amount));});
       if(x.movimientoId)body.appendChild(text('small','history-reference','Referencia '+x.movimientoId));
