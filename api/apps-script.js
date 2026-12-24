@@ -153,7 +153,7 @@ module.exports = async function handler(req, res) {
   const internalToken = req.headers['x-apps-script-token'];
   const internalAuthorized = Boolean(token && internalToken && internalToken === token);
 
-  if (accessKey && req.headers['x-app-key'] !== accessKey && !internalAuthorized) {
+  if ((!accessKey || req.headers['x-app-key'] !== accessKey) && !internalAuthorized) {
     return res.status(401).json({ ok: false, error: 'No autorizado' });
   }
 

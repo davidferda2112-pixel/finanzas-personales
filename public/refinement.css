@@ -46,6 +46,11 @@
   .mov .msh.aero-sheet,#page-home .ja-bucket{animation:none;transition:none}
 }
 /* Mobile sheets and financial views */
+#mov-config .settings-tabs{grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;gap:2px;margin:9px 9px 0}
+#mov-config .settings-tabs button{font:600 clamp(11px,3.1vw,14px) var(--ui);padding-inline:1px;white-space:normal;min-width:0}
+#cfg-section-acceso :is(p,#invite-feedback){font-size:14px;margin-block:10px}
+#cfg-section-acceso #owner-exit{margin-top:18px}
+#cfg-section-acceso .invite-row{display:flex;align-items:center;justify-content:space-between;border-bottom:var(--hair);padding-block:8px;font-size:14px}
 :root{--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--navy:#101735;--hair:1px solid #273e7622;--link:#0654d8;--teal:#007961}
 .mov,.mov .aero-sheet,.mov .msh.aero-sheet :is(.mti,.btn,.fi,.fs,.fl),:is(#page-balance,#page-presupuesto,#page-flujo,#page-tarjetas) :is(.ph-t,.ms,.pc,.lup,.amd,.ah,.ib){font-family:var(--ui)!important;font-variant-numeric:tabular-nums}
 .mov{--tint:linear-gradient(110deg,#cddfffeb,#d4c9ffdb);--action:#075bea;--accent:#075bea}

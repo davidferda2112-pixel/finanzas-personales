@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Jaeger Spend</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jaeger Spend">
+<meta name="theme-color" content="#eaf8ff">
+<link rel="icon" type="image/png" href="https://finanzas-personales-5aac.vercel.app/app-icon.png?v=20260814-1">
+<link rel="apple-touch-icon" href="https://finanzas-personales-5aac.vercel.app/app-icon.png?v=20260814-1">
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add('vercel-runtime');
+  function syncViewport() {
+    var visual = window.visualViewport;
+    var unzoomed = !visual || Math.abs(visual.scale - 1) < .01;
+    if (unzoomed) {
+      root.style.setProperty('--sheet-viewport', (visual ? visual.height : window.innerHeight) + 'px');
+      root.style.setProperty('--sheet-top', (visual ? visual.offsetTop : 0) + 'px');
+    }
+  }
+  syncViewport();
+  window.addEventListener('resize', syncViewport);
+  window.addEventListener('pageshow', syncViewport);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+  }
+  function markStandalone() {
+    var standalone = false;
+    try {
+      standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    } catch (e) { standalone = false; }
+    root.classList.toggle('vercel-standalone', !!standalone);
+  }
+  markStandalone();
+  try {
+    if (window.matchMedia) {
+      var media = window.matchMedia('(display-mode: standalone)');
+      if (media.addEventListener) media.addEventListener('change', markStandalone);
+      else if (media.addListener) media.addListener(markStandalone);
+    }
+  } catch (e) {}
+
+})();
+</script>
+<link rel="stylesheet" href="/app.css?v=20261223-3">
+<link rel="stylesheet" href="/member.css?v=1">
+</head>
+<body>
+<div id="app">
+  <main class="main">
+    <div class="page active" id="space">
+      <header id="top" hidden></header>
+      <div class="pc" id="content"><p role="status">Abriendo Jaeger Spend…</p></div>
+    </div>
+  </main>
+  <div id="menu" hidden>
+<nav class="bnv">
+  <div class="tr">
+    <div class="tab active" data-page="home"><div class="ti"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="tl">Inicio</span></div>
+    <div class="tab" data-page="presupuesto"><div class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><span class="tl">Hist.</span></div>
+    <div class="tab" data-page="tarjetas"><div class="ti"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><span class="tl">Tarjetas</span></div>
+    <div class="tab" data-page="flujo"><div class="ti"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><span class="tl">Flujo</span></div>
+    <div class="tab" data-page="balance"><div class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div><span class="tl">Balance</span></div>
+  </div>
+</nav>
+  </div>
+</div>
+<dialog id="sheet" aria-labelledby="title"></dialog>
+<div id="notice" role="status" hidden></div>
+<script src="/member-model.js?v=1"></script>
+<script src="/member.js?v=1"></script>
+</body>
+</html>

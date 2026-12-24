@@ -1,6 +1,7 @@
 /* Shared modal chrome. Existing forms and their event handlers keep their DOM nodes. */
 function seleccionarSeccionConfiguracion(section){
-  var keys=['tarjetas','japon','catalogos'];
+  var keys=['tarjetas','japon','catalogos','acceso'];
+  if(section==='acceso'&&window.loadInvitations)window.loadInvitations();
   if(keys.indexOf(section)<0)section='tarjetas';
   keys.forEach(function(key){
     var panel=document.getElementById('cfg-section-'+key),tab=document.getElementById('cfg-tab-'+key);
@@ -99,7 +100,7 @@ function seleccionarSeccionConfiguracion(section){
   if(tabs)tabs.addEventListener('keydown',function(event){
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
     event.preventDefault();var buttons=Array.from(tabs.children),i=buttons.indexOf(document.activeElement);
-    i=event.key==='Home'?0:event.key==='End'?2:(i+(event.key==='ArrowRight'?1:2))%3;
+    i=event.key==='Home'?0:event.key==='End'?buttons.length-1:(i+(event.key==='ArrowRight'?1:buttons.length-1))%buttons.length;
     buttons[i].click();buttons[i].focus();
   });
   seleccionarSeccionConfiguracion('tarjetas');

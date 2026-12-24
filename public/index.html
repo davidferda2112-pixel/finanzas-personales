@@ -48,6 +48,20 @@
   var host = String(location.hostname || '');
   var isAppsScript = host.indexOf('script.google.com') > -1 || host.indexOf('googleusercontent.com') > -1;
   if (isAppsScript) return;
+  if (location.protocol==='https:' || location.protocol==='http:') {
+    try {
+      if (!localStorage.getItem('jaeger_access_key')) {
+        document.documentElement.hidden=true;
+        document.addEventListener('DOMContentLoaded',function(e){e.stopImmediatePropagation();},{once:true});
+        location.replace('/espacio.html');
+        return;
+      }
+    } catch (_) {
+      document.documentElement.hidden=true;
+      location.replace('/espacio.html');
+      return;
+    }
+  }
   if (window.google && window.google.script && window.google.script.run) return;
   window.__JAEGER_BRIDGE_RUNTIME = true;
 
@@ -128,7 +142,7 @@
 <link rel="stylesheet" href="/sheets.css?v=20261026-general-flow-nav-1">
 <link rel="stylesheet" href="/home.css?v=mobile-ux-1">
 <link rel="stylesheet" href="/adaptive.css?v=202712-sync-v3">
-<link rel="stylesheet" href="/refinement.css?v=glass-20261224-2">
+<link rel="stylesheet" href="/refinement.css?v=spaces-1">
 </head>
 <body>
 <div id="boot-loader" role="status" aria-live="polite">
@@ -622,8 +636,21 @@
       <button id="cfg-tab-tarjetas" role="tab" aria-controls="cfg-section-tarjetas" aria-selected="true" onclick="seleccionarSeccionConfiguracion('tarjetas')">Tarjetas</button>
       <button id="cfg-tab-japon" role="tab" aria-controls="cfg-section-japon" aria-selected="false" onclick="seleccionarSeccionConfiguracion('japon')">Meta Japón</button>
       <button id="cfg-tab-catalogos" role="tab" aria-controls="cfg-section-catalogos" aria-selected="false" onclick="seleccionarSeccionConfiguracion('catalogos')">Catálogos</button>
+      <button id="cfg-tab-acceso" role="tab" aria-controls="cfg-section-acceso" aria-selected="false" onclick="seleccionarSeccionConfiguracion('acceso')">Acceso</button>
     </div>
     <div class="settings-status" id="cfg-status"><span>Cargando configuración…</span></div>
+    <div class="settings-section" id="cfg-section-acceso" hidden>
+      <div class="settings-section-head"><div><b>Invitaciones</b><span>Cada persona tendrá su propio espacio privado en dólares.</span></div></div>
+      <button id="create-invite" type="button" class="btn bb bful">Crear invitación</button>
+      <div id="new-invite" hidden>
+        <p>Comparte el enlace solo con la persona invitada. Funciona una vez y caduca en 7 días.</p>
+        <input class="fi" type="text" readonly id="invite-link" aria-label="Enlace de invitación">
+        <button id="copy-invite" type="button" class="btn bgh bful">Copiar enlace</button>
+      </div>
+      <div id="invite-feedback" role="status"></div>
+      <div id="pending-invites"></div>
+      <button id="owner-exit" type="button" class="btn bgh bful">Cerrar sesión en este dispositivo</button>
+    </div>
 
     <div class="settings-section" id="cfg-section-tarjetas">
       <div class="settings-section-head"><div><b>Tarjetas de crédito</b><span>Agrega, edita, ordena o archiva tarjetas</span></div><button class="btn bb bsm" onclick="abrirEditorTarjeta()">+ Agregar</button></div>
@@ -718,6 +745,7 @@
 <script src="/home.js?v=mobile-ux-2" defer></script>
 <script src="/app.js?v=glass-20261224-2" defer></script>
 <script src="/savings.js?v=glass-20261224-1" defer></script>
-<script src="/sheets.js?v=glass-20261224-2" defer></script>
+<script src="/sheets.js?v=spaces-1" defer></script>
+<script src="/invites.js?v=spaces-1" defer></script>
 </body>
 </html>
