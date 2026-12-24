@@ -168,7 +168,7 @@ function actualizarBalanceBox(){
   var isDev=tipo==='ingreso'&&sub==='Devolución de ahorro';
   var isPre=tipo==='ingreso'&&sub==='Préstamos recibidos';
   var isCat=tipo==='ahorro'||tipo==='deuda';
-  box.style.display=(isDev||isPre||isCat||isNecesidad)?'block':'none';
+  box.style.display=(isDev||isPre||((isCat||isNecesidad)&&sub))?'block':'none';
   eid('m-balance-new').style.display='none';eid('m-balance-grupo').style.display='none';
   eid('m-balance-dest').onchange=null;
   if(isCat){
@@ -176,13 +176,13 @@ function actualizarBalanceBox(){
     var it=catalogItems(tipo).find(function(x){return x.nombre===sub&&(!selectedBalance||x.balanceId===selectedBalance);})||catalogFind(tipo,sub);
     eid('m-balance-label').textContent='Destino balance';
     eid('m-balance-dest').style.display='none';
-    eid('m-balance-hint').textContent=it&&it.balanceNombre?'Se alojara en '+it.grupo+' > '+it.balanceNombre:'Debes asignarlo desde Gestionar antes de guardar.';
+    eid('m-balance-hint').textContent=it&&it.balanceNombre?it.grupo+' › '+it.balanceNombre:'Asigna un destino en Gestionar antes de guardar.';
   }else if(isNecesidad){
     var sugerido=NECESIDAD_BALANCE_DEFAULT[nE(sub)]||'';
     eid('m-balance-label').textContent='Impacto en balance';
     eid('m-balance-dest').style.display='block';
     fillBalanceDestinoSelect('m-balance-dest','Activo',sugerido,false);
-    eid('m-balance-hint').textContent=sugerido?'Este egreso baja caja y aumenta el activo seleccionado.':'Opcional: elige un activo si este egreso tambien aumenta tu balance.';
+    eid('m-balance-hint').textContent=sugerido?'Este egreso baja caja y aumenta el activo seleccionado.':'Opcional si el egreso también aumenta un activo.';
   }else if(isDev){
     eid('m-balance-label').textContent='Retirar desde activo';
     eid('m-balance-dest').style.display='block';fillBalanceDestinoSelect('m-balance-dest','Activo','',false);
@@ -956,7 +956,10 @@ function fillSels(m){
   var histVal=G.histMes||(eid('sel-pr')&&eid('sel-pr').value)||homeVal;
   G.meses=m;
   var h=m.map(function(n){return'<option value="'+n+'">'+n+'</option>';}).join('');
-  ['sel-h','sel-pr'].forEach(function(id){var el=eid(id);if(el)el.innerHTML=h;});
+  eid('sel-h').innerHTML=h;
+  eid('sel-pr').innerHTML=m.map(function(n){
+    return '<option value="'+hEsc(n)+'">'+hEsc(_mesLargoACortoJS(n)||n)+'</option>';
+  }).join('');
   var sh=eid('sel-h');
   if(sh&&homeVal&&m.indexOf(homeVal)>=0)sh.value=homeVal;
   var sp=eid('sel-pr');
@@ -1815,7 +1818,7 @@ function renderHistorialMovimientos(){
       header='<div class="ledger-day"><b>'+hEsc(fechaHistorial(t,true))+'</b><span>Importe</span><span>Saldo</span></div>';
     }
     return header+'<button class="hist-row ledger-row" data-id="'+hEsc(t.id)+'" onclick="abrirDetalleHistorial(this.dataset.id)">'
-      +'<span class="ledger-name" data-kind="'+hEsc(t.tipo)+'">'+lineIcon(t.subcategoria+' '+t.tipo)+'<span>'+hEsc(t.subcategoria)
+      +'<span class="ledger-name" data-kind="'+hEsc(t.tipo)+'">'+lineIcon(t.subcategoria||t.tipo)+'<span>'+hEsc(t.subcategoria)
       +(t.nonIncome?'<small>'+hEsc(operationLabel(t.operationCode))+'</small>':'')+'</span></span>'
       +'<b>'+importeHistorial(t)+'</b><span>'+cantidadConSigno(t.saldoDespues)+'</span></button>';
   }).join('');

@@ -45,12 +45,29 @@ function seleccionarSeccionConfiguracion(section){
         footer.appendChild(actions);sheet.appendChild(footer);
       }
     }
+    var amount=content.querySelector('.amount-field input');
+    function fitAmount(){
+      if(!amount)return;
+      var value=amount.value||amount.placeholder||'0.00';
+      var width=value.replace(/[.,]/g,'').length+(value.match(/[.,]/g)||[]).length*.5;
+      amount.style.setProperty('--amount-width',Math.max(1,width+.15)+'ch');
+      amount.parentNode.classList.toggle('long-amount',width>9);
+    }
+    if(amount){
+      var currency=document.createElement('label');
+      currency.className='currency';
+      currency.htmlFor=amount.id;
+      amount.before(currency);
+      currency.appendChild(amount);
+      amount.addEventListener('input',fitAmount);
+    }
     var wasOpen=false;
     new MutationObserver(function(){
       var isOpen=modal.classList.contains('open');if(isOpen===wasOpen)return;wasOpen=isOpen;
       if(isOpen){
         openers.set(modal,document.activeElement);stack.push(modal);modal.style.zIndex=600+stack.length;
         content.scrollTop=0;
+        fitAmount();
         content.querySelectorAll('.optional-note').forEach(function(note){
           note.open=!!note.querySelector('input').value||(modal.id==='mov-tdc'&&G.tdcAccion==='cargo');
         });

@@ -128,7 +128,7 @@
 <link rel="stylesheet" href="/sheets.css?v=20261026-general-flow-nav-1">
 <link rel="stylesheet" href="/home.css?v=mobile-ux-1">
 <link rel="stylesheet" href="/adaptive.css?v=202712-sync-v3">
-<link rel="stylesheet" href="/refinement.css?v=glass-20261224-1">
+<link rel="stylesheet" href="/refinement.css?v=glass-20261224-2">
 </head>
 <body>
 <div id="boot-loader" role="status" aria-live="polite">
@@ -254,7 +254,6 @@
           <button class="filter-chip" data-filter="deuda" onclick="setHistFilter('cat','deuda',this)">Deuda</button>
         </div>
       </div>
-      <div class="lup mb10">Movimientos registrados</div>
       <div id="tx-list" class="hist-list"></div>
 
       <div style="margin-top:4px"><button class="btn bgh bful" id="btn-nmes" onclick="crearMesNuevo()" style="display:none">+ Crear mes nuevo</button></div>
@@ -471,7 +470,7 @@
     <div class="mhnd"></div>
     <div class="sheet-heading"><div class="mti" id="hist-detail-title">Movimiento</div><button class="sheet-link" id="hist-detail-edit">Editar</button></div>
     <div id="hist-detail-body"></div>
-    <button class="sheet-link" id="hist-detail-delete">Eliminar movimiento</button>
+    <button class="sheet-link" id="hist-detail-delete"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Eliminar movimiento</button>
   </div>
 </div>
 
@@ -717,8 +716,8 @@
 </div>
 
 <script src="/home.js?v=mobile-ux-2" defer></script>
-<script src="/app.js?v=glass-20261224-1" defer></script>
+<script src="/app.js?v=glass-20261224-2" defer></script>
 <script src="/savings.js?v=glass-20261224-1" defer></script>
-<script src="/sheets.js?v=glass-20261224-1" defer></script>
+<script src="/sheets.js?v=glass-20261224-2" defer></script>
 </body>
 </html>
