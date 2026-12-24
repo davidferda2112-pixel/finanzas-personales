@@ -1313,9 +1313,9 @@ function limpiarPinturas(){
 
 function abrirModalKpi(tipo){
   var data=tipo==='ahorro'?(G.kpiAhorro||[]):(G.kpiSobregasto||[]);
-  eid('kpi-modal-title').textContent=tipo==='ahorro'?'Margen del presupuesto':'Sobregasto';
+  eid('kpi-modal-title').textContent=tipo==='ahorro'?'Restante por categoría':'Sobregasto';
   eid('kpi-modal-sub').textContent=tipo==='ahorro'
-    ?'Subcategorías donde estás gastando menos de lo presupuestado'
+    ?'Presupuesto que aún no has gastado en cada categoría'
     :'Subcategorías donde estás excediendo el presupuesto';
   if(!data.length){eid('kpi-modal-list').innerHTML='<div class="empty-state">Sin datos para mostrar.</div>';}
   else eid('kpi-modal-list').innerHTML=data.map(function(i){
@@ -1598,8 +1598,6 @@ function ensureChartJs(){
 
 function renderFlujo(d){
   if(!d)return;
-  var sourceFlow=d;
-  if(d.year)d=JaegerHome.flowView(d);
   function flowMoney(value){return(Number(value)<0?'-':'')+fmt(Math.abs(Number(value)||0));}
   var get=function(lbl){return d.filas.filter(function(x){return x.label===lbl;})[0]||null;};
   var ing=get('TOTAL INGRESOS'),egr=get('TOTAL EGRESOS'),op=get('FLUJO OPERATIVO'),ac=get('FLUJO DE CAJA ACUMULADO'),si=get('SALDO INICIAL');
@@ -1629,7 +1627,7 @@ function renderFlujo(d){
   G.chartSource=d;
   if(window.Chart)drawFlujoChart();
   else ensureChartJs()
-    .then(function(){if(G.flujo===sourceFlow&&G.chartSource===d)drawFlujoChart();})
+    .then(function(){if(G.flujo===d&&G.chartSource===d)drawFlujoChart();})
     .catch(function(){showToast('No se pudo cargar la gráfica','err');});
 
   function tdV(v,cls,bold){
@@ -1686,21 +1684,36 @@ function renderFlujo(d){
       +tdTot(op.total,op.total>=0?'var(--ok)':'var(--over)')+'</tr>';
   }
   var adjustment=get('AJUSTES DE SALDO');
-  if(adjustment&&adjustment.valores.some(function(v){return v!==0;}))tbody+=trData('Ajustes de saldo',adjustment,'var(--t2)','');
   if(d.year){
-    JaegerHome.flow(d);
     eid('fl-year').value=String(d.year);
-    eid('fl-caption').textContent='Cierre mensual = saldo inicial + flujo operativo + ajustes. El cierre pasa al mes siguiente.'+(adjustment&&adjustment.valores.some(function(v){return v!==0;})?' Los ajustes incluyen conciliaciones de efectivo y financiación.':'');
   }
   if(ac){
     tbody+='<tr style="background:rgba(175,82,222,0.04)">'
       +'<td style="padding:8px 12px;font-size:11px;font-weight:700;color:var(--purple);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:none;position:sticky;left:0;background:#f2eafb;z-index:2;width:132px;min-width:132px;max-width:132px">Flujo Acumulado</td>'
-      +ac.valores.map(function(v){return'<td style="text-align:right;padding:7px 8px;font-family:-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif;font-size:11px;font-weight:700;color:'+(v>=0?'var(--ok)':'var(--over)')+';white-space:nowrap;border-bottom:none">'+flowMoney(v)+'</td>';}).join('')
+      +ac.valores.map(function(v,i){return'<td style="text-align:right;padding:7px 8px;font-family:-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif;font-size:11px;font-weight:700;color:'+(v>=0?'var(--ok)':'var(--over)')+';white-space:nowrap;border-bottom:none"><button class="flow-value" onclick="abrirDetalleFlujo('+i+')" aria-label="Ver saldo de '+d.meses[i]+'">'+flowMoney(v)+(adjustment&&adjustment.valores[i]?' <span aria-hidden="true">ⓘ</span>':'')+'</button></td>';}).join('')
       +'<td style="text-align:right;padding:7px 10px;font-family:-apple-system,BlinkMacSystemFont,Helvetica Neue,Arial,sans-serif;font-size:11px;font-weight:700;color:var(--purple);white-space:nowrap;border-left:1px solid rgba(0,0,0,0.05)">'+flowMoney(ac.total)+'</td>'
       +'</tr>';
   }
   tbody+='</tbody>';
   eid('fl-tabla').innerHTML='<div class="fl-table-wrap"><table>'+hdr+tbody+'</table></div>';
+}
+
+function abrirDetalleFlujo(index){
+  var d=G.flujo;
+  if(!d||!d.filas||!d.meses||index<0||index>=d.meses.length)return;
+  var value=function(name){var row=d.filas.find(function(item){return item.label===name;});return row?Number(row.valores[index])||0:0;};
+  var moneyText=function(n){return(n<0?'−':'')+fmt(Math.abs(n));};
+  var month=d.meses[index]+' '+d.year;
+  var initial=value('SALDO INICIAL'),income=value('TOTAL INGRESOS'),expense=value('TOTAL EGRESOS');
+  var adjustment=value('AJUSTES DE SALDO'),closing=value('FLUJO DE CAJA ACUMULADO');
+  eid('flow-detail-title').textContent='Saldo de '+month;
+  var entries=[['Saldo inicial',initial],['Ingresos',income],['Egresos',-expense]];
+  if(adjustment)entries.push(['Ajuste registrado',adjustment]);
+  eid('flow-detail-body').innerHTML='<div class="flow-detail-list">'+entries.map(function(pair){
+    return'<div><span>'+pair[0]+'</span><strong class="'+(pair[1]<0?'tov2':'tok2')+'">'+moneyText(pair[1])+'</strong></div>';
+  }).join('')+'<div class="flow-detail-total"><span>Saldo acumulado</span><strong>'+moneyText(closing)+'</strong></div></div>'+
+    '<p class="flow-detail-note">'+(index<11?'Este saldo se usa como inicial de '+d.meses[index+1]+'.':'Este saldo se usa como inicial de enero del siguiente año.')+'</p>';
+  eid('mov-flow-detail').classList.add('open');
 }
 
 function renderPresupuesto(d){
@@ -1975,7 +1988,7 @@ function abrirModalCat(nombre){
   var cat=source&&source.filter(function(c){return c.t===nombre;})[0];
   if(!cat)return;
   G.catManage={categoria:nombre,modo:'agregar',items:(cat.d&&cat.d.items?cat.d.items:[])};
-  var view=JaegerHome.category(nombre);
+  var view=G.mesData&&G.mesData.mes===G.mesActual?JaegerHome.category(nombre):null;
   var items=view?view.items:(cat.d&&cat.d.items?cat.d.items:[]);
   var tot=view?view.total:(cat.d?(cat.d.total||cat.d.totalCalculado||0):0);
   var totP=items.reduce(function(a,x){return a+(x.presupuesto||x.préstamo||0);},0);
@@ -1983,19 +1996,19 @@ function abrirModalCat(nombre){
   var s2=totP<=0?'unplanned':cat.aho?(tot>=totP?'ok':'warn'):tot>totP?'over':tot>=totP*0.85?'warn':'ok';
   var badge=s2==='unplanned'?'Sin presupuesto':cat.aho?(s2==='ok'?'Meta cumplida':'Aún por ahorrar'):s2==='over'?'Excedido':tot===0?'Sin gastos':s2==='warn'?'Cerca del límite':'Dentro del presupuesto';
 
-  eid('cat-modal-title').textContent=({'Necesidades':'🏠','Deseos':'🎮','Deudas':'💳','Ahorros':'🏦'}[nombre]||'')+' '+nombre+(view?' · '+view.time:'');
+  eid('cat-modal-title').textContent=({'Necesidades':'🏠','Deseos':'🎮','Deudas':'💳','Ahorros':'🏦'}[nombre]||'')+' '+nombre;
   eid('cat-modal-badge').innerHTML='<span class="bdg '+(s2==='ok'?'ok':s2==='warn'||s2==='unplanned'?'warn':'over')+'">'+badge+'</span>';
 
   var resumen=[
     {l:'Presupuesto',v:totP,c:'var(--t2)'},
-    {l:cat.aho?'Ahorrado':'Desde ingresos',v:tot,c:s2==='ok'||cat.aho?'var(--ok)':s2==='over'?'var(--over)':'var(--warn)'}
+    {l:cat.aho?'Ahorrado':'Gastado',v:tot,c:s2==='ok'||cat.aho?'var(--ok)':s2==='over'?'var(--over)':'var(--warn)'}
   ];
   if(totP>0)resumen.push({l:sobrante>=0?'Sobrante':'Excedido',v:Math.abs(sobrante),c:sobrante>=0?'var(--ok)':'var(--over)'});
   eid('cat-modal-res').innerHTML=resumen.map(function(r){
     return'<div class="card p12 cr12"><div class="lup">'+r.l+'</div><div class="amd" style="color:'+r.c+'">'+fmt(r.v)+'</div></div>';
   }).join('');
 
-  var tbl='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">'
+  var tbl='<div class="category-detail-scroll"><table style="width:100%;border-collapse:collapse;font-size:13px">'
     +'<thead><tr>'
     +'<th class="cat-modal-hdr" style="padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06);text-align:left">Subcategoría</th>'
     +'<th class="cat-modal-hdr" style="padding:8px 4px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:right">Presup.</th>'

@@ -126,8 +126,9 @@
 </script>
 <link rel="stylesheet" href="/app.css?v=20261223-3">
 <link rel="stylesheet" href="/sheets.css?v=20261026-general-flow-nav-1">
-<link rel="stylesheet" href="/home.css?v=202712-sync-v3">
+<link rel="stylesheet" href="/home.css?v=mobile-ux-1">
 <link rel="stylesheet" href="/adaptive.css?v=202712-sync-v3">
+<link rel="stylesheet" href="/refinement.css?v=mobile-ux-1">
 </head>
 <body>
 <div id="boot-loader" role="status" aria-live="polite">
@@ -216,11 +217,11 @@
   <div class="page" id="page-flujo">
     <div class="ph"><div class="ph-l"><div class="ph-t">Flujo de Efectivo</div></div><div class="ph-r"><select id="fl-year" class="ms" aria-label="Año de flujo" onchange="loadFlujo(this.value)"></select><div class="ib cfg-launch" onclick="abrirConfiguracion()" title="Configuración">⚙</div></div></div>
     <div class="pc">
-      <div id="flow-mode"></div><section class="ja-panel mb14" id="flow-close"></section><div class="flujo-grid mb14" id="fl-tots"></div>
+      <div class="flujo-grid mb14" id="fl-tots"></div>
       <div class="lup mb10">Ingresos vs Egresos</div>
       <div class="card mb14"><div style="padding:14px;position:relative;height:210px"><canvas id="ch-flujo"></canvas></div></div>
       <div class="lup mb10">Flujo de Caja Mensual</div>
-      <div class="card mb14" id="fl-tabla"></div><p id="fl-caption"></p>
+      <div class="card mb14" id="fl-tabla"></div>
     </div>
   </div>
 
@@ -323,6 +324,15 @@
 <div class="np" id="np">
   <div class="np-h"><span>Notificaciones</span><button class="btn bsm bgh" onclick="marcarTodas()">Marcar leídas</button></div>
   <div id="np-l"><div style="padding:18px 15px;font-size:13px;color:var(--t3);text-align:center">Sin notificaciones</div></div>
+</div>
+
+<!-- DETALLE DE FLUJO -->
+<div class="mov" id="mov-flow-detail" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="msh">
+    <div class="mhnd"></div>
+    <div class="mti" id="flow-detail-title">Saldo del mes</div>
+    <div id="flow-detail-body"></div>
+  </div>
 </div>
 
 <!-- MODAL MOVIMIENTO -->
@@ -712,9 +722,9 @@
   </div>
 </div>
 
-<script src="/home.js?v=202712-sync-v3" defer></script>
-<script src="/app.js?v=202712-sync-v3" defer></script>
+<script src="/home.js?v=mobile-ux-1" defer></script>
+<script src="/app.js?v=mobile-ux-1" defer></script>
 <script src="/savings.js?v=20261026-general-flow-nav-1" defer></script>
-<script src="/sheets.js?v=202712-sync-v3" defer></script>
+<script src="/sheets.js?v=mobile-ux-1" defer></script>
 </body>
 </html>

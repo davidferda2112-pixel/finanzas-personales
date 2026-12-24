@@ -37,9 +37,10 @@ function seleccionarSeccionConfiguracion(section){
       if(!label.id)label.id='field-label-'+index+'-'+Array.from(content.querySelectorAll('.fg')).indexOf(field);
       control.setAttribute('aria-labelledby',label.id);
     });
-    if(['mov','mov-edit','mov-tdc','mov-tdc-dif','mov-bal-item'].includes(modal.id)){
+    if(['mov','mov-cat-manage','mov-kpi','mov-date-filter','mov-hist-detail','mov-edit',
+      'mov-del','mov-tdc','mov-tdc-dif','mov-tdc-del','mov-bal-item'].includes(modal.id)){
       var actions=content.lastElementChild;
-      if(actions && (actions.id==='btn-sv'||actions.matches('.fr:has(button)'))){
+      if(actions && (actions.id==='btn-sv'||actions.matches('.fr:has(button),.detail-actions,button.btn'))){
         var footer=document.createElement('div');footer.className='sheet-footer';
         footer.appendChild(actions);sheet.appendChild(footer);
       }
